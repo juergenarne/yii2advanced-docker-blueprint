@@ -4,7 +4,10 @@ services:
       context: ./apache
     container_name: ${APP_SHORT}-php-apache
     ports:
-      - "${APACHE_PORT}:80"
+      - "${FRONTEND_PORT}:8089"
+      - "${BACKEND_PORT}:8090"
+      - "${API_PORT}:8091"
+      - "${MEDIA_PORT}:8092"
     networks:
       - yii2net
     volumes:
@@ -13,20 +16,24 @@ services:
       - ${APACHE_DIR}/vhosts:/etc/apache2/sites-available
       - ${APACHE_DIR}/logs:/var/log/apache2
     environment:
+      # Docker-internal connection: always port 3306 (MYSQL_PORT is only the host mapping)
       MYSQL_HOST: db
-      MYSQL_PORT: ${MYSQL_PORT}
+      MYSQL_PORT: 3306
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_TABLE_PREFIX: kenbrl_
       APACHE_RUN_USER: www-data
       APACHE_RUN_GROUP: www-data
     restart: unless-stopped
     depends_on:
       - db
     command: >
-      sh -c "a2ensite frontend.conf && 
-             a2ensite backend.conf && 
+      sh -c "a2dissite 000-default >/dev/null 2>&1;
+             a2ensite frontend.conf &&
+             a2ensite backend.conf &&
              a2ensite api.conf &&
+             a2ensite media.conf &&
              apache2-foreground"
 
   db:
@@ -40,15 +47,13 @@ services:
     volumes:
       - ${MARIADB_LOCAL_DIR}${MARIADB_DATA_DIR}:/var/lib/mysql
       - ${MARIADB_LOCAL_DIR}${MARIADB_CONF_DIR}:/etc/mysql/conf.d
-      - ${MARIADB_LOCAL_DIR}${MARIADB_ETC_DIR}:/etc/mysql
+      # *.sql files in here are imported once on first start (empty data dir)
+      - ${MARIADB_LOCAL_DIR}/initdb:/docker-entrypoint-initdb.d
     restart: unless-stopped
     ports:
       - ${MYSQL_PORT}:3306
     networks:
       - yii2net
-
-volumes:
-  db_data:
 
 networks:
   yii2net:
