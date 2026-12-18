@@ -4,3 +4,4 @@
 /src/htdocs/
 /mariadb/initdb/
 /mariadb/backups/
+/.env

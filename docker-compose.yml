@@ -2,17 +2,20 @@ services:
   php-apache:
     build:
       context: ./apache
+      args:
+        PHP_VERSION: ${PHP_VERSION:-8.3}
     container_name: ${APP_SHORT}-php-apache
+    # BIND_ADDRESS 127.0.0.1: reachable from this machine only (on the server: through the proxy)
     ports:
-      - "${FRONTEND_PORT}:8089"
-      - "${BACKEND_PORT}:8090"
-      - "${API_PORT}:8091"
-      - "${MEDIA_PORT}:8092"
+      - "${BIND_ADDRESS:-127.0.0.1}:${FRONTEND_PORT}:8089"
+      - "${BIND_ADDRESS:-127.0.0.1}:${BACKEND_PORT}:8090"
+      - "${BIND_ADDRESS:-127.0.0.1}:${API_PORT}:8091"
+      - "${BIND_ADDRESS:-127.0.0.1}:${MEDIA_PORT}:8092"
     networks:
       - yii2net
     volumes:
       - ${APACHE_HTDOCS}:/var/www/html
-      - ${APACHE_DIR}/php/php.ini:/usr/local/etc/php/php.ini
+      - ${PHP_INI:-./apache/php/php.ini}:/usr/local/etc/php/php.ini:ro
       - ${APACHE_DIR}/vhosts:/etc/apache2/sites-available
       - ${APACHE_DIR}/logs:/var/log/apache2
     environment:
@@ -51,7 +54,7 @@ services:
       - ${MARIADB_LOCAL_DIR}/initdb:/docker-entrypoint-initdb.d
     restart: unless-stopped
     ports:
-      - ${MYSQL_PORT}:3306
+      - "${BIND_ADDRESS:-127.0.0.1}:${MYSQL_PORT}:3306"
     networks:
       - yii2net
 

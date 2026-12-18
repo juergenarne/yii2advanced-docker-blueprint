@@ -1,0 +1,25 @@
+# Old host Apache as proxy to the Yii container (steps 4/5 of the migration).
+# Put the lines between the markers into the EXISTING <VirtualHost *:443> of each domain,
+# instead of its DocumentRoot/Directory block. Certificates stay as they are.
+# Needs once: a2enmod proxy proxy_http headers && systemctl reload apache2
+# Back: restore the old vhost file (keep a copy!) and reload apache2.
+#
+# {{API_PORT}}, {{BACKEND_PORT}}, {{MEDIA_PORT}}: from .env
+
+# --- api.kulturerbenetz.berlin ---------------------------------------------
+    ProxyPreserveHost On
+    RequestHeader set X-Forwarded-Proto "https"
+    ProxyPass        / http://127.0.0.1:{{API_PORT}}/
+    ProxyPassReverse / http://127.0.0.1:{{API_PORT}}/
+
+# --- admin.kulturerbenetz.berlin (Yii backend) -----------------------------
+    ProxyPreserveHost On
+    RequestHeader set X-Forwarded-Proto "https"
+    ProxyPass        / http://127.0.0.1:{{BACKEND_PORT}}/
+    ProxyPassReverse / http://127.0.0.1:{{BACKEND_PORT}}/
+
+# --- media.kulturerbenetz.berlin -------------------------------------------
+    ProxyPreserveHost On
+    RequestHeader set X-Forwarded-Proto "https"
+    ProxyPass        / http://127.0.0.1:{{MEDIA_PORT}}/
+    ProxyPassReverse / http://127.0.0.1:{{MEDIA_PORT}}/
