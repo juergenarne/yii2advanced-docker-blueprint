@@ -50,7 +50,9 @@ RUN a2enmod remoteip \
     && sed -i '/^LogFormat/ s/%h/%a/' /etc/apache2/apache2.conf \
     && a2enconf remoteip \
     && echo 'ServerName localhost' > /etc/apache2/conf-available/servername.conf \
-    && a2enconf servername
+    && a2enconf servername \
+    && echo 'SetEnvIf X-Forwarded-Proto "^https$" HTTPS=on' > /etc/apache2/conf-available/proxy-https.conf \
+    && a2enconf proxy-https
 
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
 

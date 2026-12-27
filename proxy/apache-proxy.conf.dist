@@ -4,7 +4,7 @@
 # Needs once: a2enmod proxy proxy_http headers && systemctl reload apache2
 # Back: restore the old vhost file (keep a copy!) and reload apache2.
 #
-# {{API_PORT}}, {{BACKEND_PORT}}, {{MEDIA_PORT}}: from .env
+# {{API_PORT}}, {{FRONTEND_PORT}}, {{MEDIA_PORT}}: from .env
 
 # --- api.kulturerbenetz.berlin ---------------------------------------------
     ProxyPreserveHost On
@@ -12,11 +12,11 @@
     ProxyPass        / http://127.0.0.1:{{API_PORT}}/
     ProxyPassReverse / http://127.0.0.1:{{API_PORT}}/
 
-# --- admin.kulturerbenetz.berlin (Yii backend) -----------------------------
+# --- admin.kulturerbenetz.berlin (Yii frontend app, as on the old server) ---
     ProxyPreserveHost On
     RequestHeader set X-Forwarded-Proto "https"
-    ProxyPass        / http://127.0.0.1:{{BACKEND_PORT}}/
-    ProxyPassReverse / http://127.0.0.1:{{BACKEND_PORT}}/
+    ProxyPass        / http://127.0.0.1:{{FRONTEND_PORT}}/
+    ProxyPassReverse / http://127.0.0.1:{{FRONTEND_PORT}}/
 
 # --- media.kulturerbenetz.berlin -------------------------------------------
     ProxyPreserveHost On

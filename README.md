@@ -46,17 +46,10 @@ Die Container laufen neben der bestehenden Installation; von außen erreichbar i
    - `APACHE_HTDOCS` = Ordner, in dem `app/` liegt (die vorhandene Yii-Installation)
 2. **Datenbank:** Dump der alten Datenbank nach `mariadb/initdb/` legen, er wird beim ersten Start
    importiert.
-3. **Yii-Konfiguration** der vorhandenen Installation (nicht in Git), in `common/config/main-local.php`:
-   Datenbank aus der Container-Umgebung lesen (`getenv('MYSQL_HOST')` usw., siehe lokale Datei).
-   In `backend/config/main-local.php` und `frontend/config/main-local.php` dem Proxy vertrauen,
-   sonst erzeugt Yii `http://`-Links und Weiterleitungen:
-
-   ```php
-   'request' => [
-       'trustedHosts' => ['127.0.0.1', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16'],
-       // … cookieValidationKey usw. wie bisher
-   ],
-   ```
+3. **Yii-Konfiguration:** in `.env` `YII_ENV=prod` und den SMTP-Zugang (`SMTP_…`) setzen. Nach dem ersten
+   Start `php init --env=Production --overwrite=All` im Container ausführen (im Ordner `app`): Datenbank,
+   Mail und Cookies sind dann aus `environments/prod` konfiguriert, Passwörter kommen nur aus der `.env`.
+   HTTPS erkennt Yii am Header `X-Forwarded-Proto` des Proxys (`apache/Dockerfile`), `trustedHosts` ist nicht nötig.
 
 4. `docker compose up -d --build`, dann über den Proxy testen.
 5. **Proxy:**

@@ -26,6 +26,12 @@ services:
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       MYSQL_TABLE_PREFIX: kenbrl_
+      YII_ENV: ${YII_ENV:-dev}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
       APACHE_RUN_USER: www-data
       APACHE_RUN_GROUP: www-data
     restart: unless-stopped
