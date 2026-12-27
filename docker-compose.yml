@@ -32,8 +32,13 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       SMTP_FROM: ${SMTP_FROM:-}
+      KENB_WEBHOOK_URL: ${KENB_WEBHOOK_URL:-}
+      KENB_WEBHOOK_SECRET: ${KENB_WEBHOOK_SECRET:-}
       APACHE_RUN_USER: www-data
       APACHE_RUN_GROUP: www-data
+    # reach other local containers (WordPress) through the host
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     restart: unless-stopped
     depends_on:
       - db
